@@ -159,6 +159,7 @@ All configuration is driven by environment variables. Copy `.env.example` to `.e
 | GET    | `/api/attestations/:address`  | List attestations for address      |
 | POST   | `/api/attestations`           | Create attestation                 |
 | GET    | `/api/verification/:address`  | Verification proof (stub)          |
+| GET    | `/api/v1/self`                | Current authenticated user identity         |
 | GET    | `/api/analytics/summary`      | Aggregated analytics from materialized view |
 
 Invalid input returns **400** with `{ "error": "Validation failed", "details": [{ "path", "message" }] }`. See [docs/VALIDATION.md](docs/VALIDATION.md).

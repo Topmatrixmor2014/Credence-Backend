@@ -8,6 +8,7 @@ import importsRouter from './routes/imports.js'
 import { createAdminRouter } from './routes/admin/index.js'
 import { createPolicyRouter } from './routes/policy.js'
 import { createAnalyticsRouter } from './routes/analytics.js'
+import { createSelfRouter } from './routes/self.js'
 import { AnalyticsService } from './services/analytics/service.js'
 import { pool } from './db/pool.js'
 import { validate } from './middleware/validate.js'
@@ -113,6 +114,9 @@ app.use('/api/admin/webhooks', createWebhookAdminRouter())
 
 // Policy engine – fine-grained org permissions
 app.use('/api/orgs/:orgId/policies', createPolicyRouter())
+
+// Self – current user identity
+app.use('/api/v1', createSelfRouter())
 
 const analyticsThresholdSeconds = Number(process.env.ANALYTICS_STALENESS_SECONDS ?? '300')
 const analyticsService = process.env.DATABASE_URL
