@@ -215,6 +215,27 @@ npm run test:coverage
 
 Scenarios covered: all dependencies up, DB down (503), Redis down (503), both down (503), only external down (200 degraded), liveness always 200, and no dependencies configured (200 ok).
 
+### Rate Limit Headers
+
+Every API response includes standard rate-limit headers to help clients
+honour their allocation without waiting for a 429 response:
+
+| Header                  | Description                                          |
+|-------------------------|------------------------------------------------------|
+| `X-RateLimit-Limit`     | Maximum requests allowed in the current window       |
+| `X-RateLimit-Remaining` | Requests remaining in the current window             |
+| `X-RateLimit-Reset`     | Unix timestamp (seconds) when the window resets      |
+
+Limits are determined by the API key rate tier:
+
+| Tier       | Limit              | Window |
+|------------|--------------------|--------|
+| Standard   | 100 requests       | 60 s   |
+| Premium    | 1000 requests      | 60 s   |
+
+Unauthenticated requests default to the **standard** tier. To obtain a premium
+API key, contact the Credence team.
+
 ### Identity state sync
 
 The **identity state sync** listener keeps database identity and bond state in sync with on-chain state (reconciliation or full refresh). Use it to correct drift from missed events or for recovery.

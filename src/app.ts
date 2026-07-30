@@ -21,6 +21,8 @@ import {
   attestationsPathParamsSchema,
   createAttestationBodySchema,
 } from './schemas/index.js'
+import { apiKeyMiddleware } from './middleware/apiKey.js'
+import { rateLimitHeaders } from './middleware/rateLimitHeaders.js'
 import { compressionMiddleware, compressionMetricsMiddleware } from './middleware/compression.js'
 import { metricsMiddleware, register } from './middleware/metrics.js'
 import { createMembersRouter } from './routes/admin/member.ts'
@@ -40,6 +42,10 @@ app.use(metricsMiddleware)
 app.use(compressionMetricsMiddleware)
 app.use(compressionMiddleware)
 app.use(express.json())
+
+// Rate limit headers on every response
+app.use(apiKeyMiddleware)
+app.use(rateLimitHeaders())
 
 // JWT public key set — unauthenticated, per RFC 8414 / OIDC Discovery conventions
 app.use('/.well-known/jwks.json', createJwksRouter())
