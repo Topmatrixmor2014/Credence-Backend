@@ -233,6 +233,11 @@ State shape is `IdentityState`: `address`, `bondedAmount`, `bondStart`, `bondDur
 Tests cover: no drift (no update), single drift (one address corrected), full resync (multiple drifts), chain missing, store-only addresses, and error handling.
 
 
+## Database Runbook
+
+On-call operators should refer to **[docs/RUNBOOK_DATABASE.md](docs/RUNBOOK_DATABASE.md)** for common alerts,
+initial diagnostic queries, escalation procedures, and recovery steps.
+
 ## Monitoring
 
 Comprehensive monitoring with Prometheus and Grafana is available. See **[docs/monitoring.md](docs/monitoring.md)** for:
