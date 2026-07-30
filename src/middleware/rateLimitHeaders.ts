@@ -146,42 +146,15 @@ export const globalCounter = new InMemoryCounter()
 // ---------------------------------------------------------------------------
 
 function resolveKey(req: Request): string {
-  // Prefer resolved API key identifier
-  const apiKeyRecord = (req as any).apiKeyRecord as { key: string } | undefined
-  if (apiKeyRecord?.key) return `api:${apiKeyRecord.key}`
+  // Prefer resolved API key identifier (set by requireApiKey from apiKey.ts)
+  if (req.apiKeyRecord?.key) return `api:${req.apiKeyRecord.key}`
 
   // Fall back to the API key header value
   const headerKey = req.headers['x-api-key']
   if (typeof headerKey === 'string' && headerKey.length > 0) return `api:${headerKey}`
 
   // Last resort: IP address
-  return `ip:${req.ip ?? 'unknown'}`
+  const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown'
+  return `ip:${ip}`
 }
 
-// ---------------------------------------------------------------------------
-// Middleware
-// ---------------------------------------------------------------------------
-
-/**
- * Express middleware that adds `X-RateLimit-Limit`, `X-RateLimit-Remaining`,
- * and `X-RateLimit-Reset` headers to every response.
- *
- * Must be registered **after** `apiKeyMiddleware` so that `res.locals.rateTier`
- * is populated.
- */
-export function rateLimitHeaders() {
-  return (req: Request, res: Response, next: NextFunction): void => {
-    const tier: RateTier = res.locals['rateTier'] ?? 'standard'
-    const config = TIER_CONFIGS[tier]
-    const key = resolveKey(req)
-
-    const { count, resetAt } = globalCounter.record(key, config.windowSec)
-    const remaining = Math.max(0, config.limit - count)
-
-    res.setHeader('X-RateLimit-Limit', config.limit)
-    res.setHeader('X-RateLimit-Remaining', remaining)
-    res.setHeader('X-RateLimit-Reset', resetAt)
-
-    next()
-  }
-}
