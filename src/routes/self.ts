@@ -8,6 +8,9 @@ import type { AuthenticatedRequest } from '../middleware/auth.js'
  * - GET /api/v1/self → 200 with the current authenticated user's identity
  * - Requires Bearer token via `requireUserAuth` middleware
  *
+ * `requireUserAuth` guarantees `authReq.user` is present before this handler
+ * runs, so the non-null assertion on `user` is safe.
+ *
  * Response body:
  * ```json
  * {
@@ -27,19 +30,12 @@ export function createSelfRouter(): Router {
     (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest
 
-      if (!authReq.user) {
-        res.status(401).json({
-          error: 'Unauthorized',
-          message: 'User authentication required',
-        })
-        return
-      }
-
+      // requireUserAuth guarantees user is present
       res.status(200).json({
-        id: authReq.user.id,
-        role: authReq.user.role,
-        email: authReq.user.email,
-        tenantId: authReq.user.tenantId,
+        id: authReq.user!.id,
+        role: authReq.user!.role,
+        email: authReq.user!.email,
+        tenantId: authReq.user!.tenantId,
       })
     },
   )
