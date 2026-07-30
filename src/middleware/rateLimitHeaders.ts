@@ -147,7 +147,8 @@ export const globalCounter = new InMemoryCounter()
 
 function resolveKey(req: Request): string {
   // Prefer resolved API key identifier (set by requireApiKey from apiKey.ts)
-  if (req.apiKeyRecord?.key) return `api:${req.apiKeyRecord.key}`
+  // StoredApiKey uses hashedKey rather than storing the raw key
+  if (req.apiKeyRecord) return `api:${req.apiKeyRecord.id}`
 
   // Fall back to the API key header value
   const headerKey = req.headers['x-api-key']
